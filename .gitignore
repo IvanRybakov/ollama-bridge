@@ -1,0 +1,12 @@
+*
+
+# Track important project files
+!docker-compose.yml
+!install_docker_ollama_model.bat
+!ollama_local_serve.ps1
+!ollama_rewrite.py
+!README.md
+
+# Allow specific subdirectory files
+!ollama_data/.gitkeep
+!mitm_data/.gitkeep

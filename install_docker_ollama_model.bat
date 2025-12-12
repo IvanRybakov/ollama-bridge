@@ -1,0 +1,1 @@
+docker exec -it ollama_local ollama pull llama3.2:3b

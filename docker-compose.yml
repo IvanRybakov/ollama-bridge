@@ -1,0 +1,53 @@
+services:
+  # 1. Ollama Service
+  ollama:
+    image: ollama/ollama:0.13.0
+    container_name: ollama_local
+    # Default port for Ollama. You can change it if 11434 is already in use.
+    ports:
+      - "11436:11434"
+    # For Linux/macOS
+    volumes:
+      - ./ollama_data:/root/.ollama 
+    # For Windows: use -v ollama_data:/root/.ollama
+    # Ollama expects requests from a specific host/IP.
+    # This is important for proxy operation.
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_CONTEXT_LENGTH=16384
+      - OLLAMA_DEBUG=2
+    deploy:
+      resources:
+        reservations:
+          devices:
+            # For GPU support
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # 2. mitmproxy Service
+  mitmproxy:
+    image: mitmproxy/mitmproxy:12.2.1
+    container_name: mitmproxy_ollama
+    restart: unless-stopped
+    # 8080: Proxy port
+    # 8081: Web UI port for viewing logs
+    ports:
+      - "11434:8080"
+      - "8081:8081"
+    
+    # Save HTTPS certificates
+    volumes:
+      - ./mitm_data:/home/mitmproxy/.mitmproxy
+      - ./ollama_rewrite.py:/scripts/ollama_rewrite.py
+    
+    # Run mitmweb (web UI) and traffic interception script
+    # Script will redirect traffic from /v1/* to Ollama
+    command: >
+      mitmweb
+      --set web_host=0.0.0.0
+      --set flow_detail=1
+      --set web_password='Password'
+      -s /scripts/ollama_rewrite.py
+    depends_on:
+      - ollama

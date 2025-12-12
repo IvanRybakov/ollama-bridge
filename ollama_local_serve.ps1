@@ -1,0 +1,1 @@
+$env:OLLAMA_HOST="0.0.0.0:11436"; $env:OLLAMA_CONTEXT_LENGTH="16384"; ollama serve
